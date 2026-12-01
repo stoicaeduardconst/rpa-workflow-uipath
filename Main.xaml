@@ -1,0 +1,204 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:ExpressionActivityEditor.ExpressionActivityEditor="C#" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_BaseUrl" Type="InArgument(x:String)" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="Main" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="x:Int32" Name="status" />
+            <Variable x:TypeArguments="x:String" Name="body" />
+            <Variable x:TypeArguments="jn:JToken" Name="context" />
+            <Variable x:TypeArguments="jn:JToken" Name="config" />
+            <Variable x:TypeArguments="x:String" Name="baseUrl" />
+            <Variable x:TypeArguments="x:String" Name="businessDate" />
+            <Variable x:TypeArguments="s:DateTime" Name="businessDay" />
+        </Sequence.Variables>
+        <Assign DisplayName="Adresa rularii, fara / la final" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_1">baseUrl</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_1">in_BaseUrl.Trim().TrimEnd('/')</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:LogMessage Level="Info" DisplayName="Log: pornire" sap2010:WorkflowViewState.IdRef="LogMessage_1">
+            <ui:LogMessage.Message>
+                <InArgument x:TypeArguments="x:Object">
+                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_2">"Pornesc pe " + baseUrl</CSharpValue>
+                </InArgument>
+            </ui:LogMessage.Message>
+        </ui:LogMessage>
+        <ui:InvokeWorkflowFile DisplayName="GET /context" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" WorkflowFileName="HubRequest.xaml" UnSafe="False">
+            <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Method">GET</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Url">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_3">baseUrl + "/context"</CSharpValue>
+                </InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Body">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_4">string.Empty</CSharpValue>
+                </InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_IdempotencyKey">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_5">string.Empty</CSharpValue>
+                </InArgument>
+                <OutArgument x:TypeArguments="x:Int32" x:Key="out_StatusCode">
+                    <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_2">status</CSharpReference>
+                </OutArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_Body">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_3">body</CSharpReference>
+                </OutArgument>
+                <OutArgument x:TypeArguments="jn:JToken" x:Key="out_Json">
+                    <CSharpReference x:TypeArguments="jn:JToken" sap2010:WorkflowViewState.IdRef="CSharpReference`1_4">context</CSharpReference>
+                </OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+        <If DisplayName="/context a reusit?" sap2010:WorkflowViewState.IdRef="If_1">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">
+                    <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_6">status != 200</CSharpValue>
+                </InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Throw DisplayName="Opresc robotul: /context" sap2010:WorkflowViewState.IdRef="Throw_1">
+                        <Throw.Exception>
+                            <InArgument x:TypeArguments="s:Exception">
+                                <CSharpValue x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="CSharpValue`1_7">new Exception("GET /context a esuat: " + status.ToString() + " " + body)</CSharpValue>
+                            </InArgument>
+                        </Throw.Exception>
+                    </Throw>
+                </Sequence>
+            </If.Then>
+        </If>
+        <Assign DisplayName="Data de lucru din /context" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_5">businessDate</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_8">context["business_date"].ToString()</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="Data de lucru ca DateTime" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+                <OutArgument x:TypeArguments="s:DateTime">
+                    <CSharpReference x:TypeArguments="s:DateTime" sap2010:WorkflowViewState.IdRef="CSharpReference`1_6">businessDay</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="s:DateTime">
+                    <CSharpValue x:TypeArguments="s:DateTime" sap2010:WorkflowViewState.IdRef="CSharpValue`1_9">DateTime.ParseExact(businessDate, "yyyy-MM-dd", CultureInfo.InvariantCulture)</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:LogMessage Level="Info" DisplayName="Log: contextul" sap2010:WorkflowViewState.IdRef="LogMessage_2">
+            <ui:LogMessage.Message>
+                <InArgument x:TypeArguments="x:Object">
+                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_10">"Data de lucru " + businessDay.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) + " (" + businessDay.DayOfWeek.ToString() + "); context " + context.ToString(Formatting.None)</CSharpValue>
+                </InArgument>
+            </ui:LogMessage.Message>
+        </ui:LogMessage>
+        <ui:InvokeWorkflowFile DisplayName="GET /config" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_2" WorkflowFileName="HubRequest.xaml" UnSafe="False">
+            <ui:InvokeWorkflowFile.Arguments>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Method">GET</InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Url">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_11">baseUrl + "/config"</CSharpValue>
+                </InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_Body">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_12">string.Empty</CSharpValue>
+                </InArgument>
+                <InArgument x:TypeArguments="x:String" x:Key="in_IdempotencyKey">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_13">string.Empty</CSharpValue>
+                </InArgument>
+                <OutArgument x:TypeArguments="x:Int32" x:Key="out_StatusCode">
+                    <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_7">status</CSharpReference>
+                </OutArgument>
+                <OutArgument x:TypeArguments="x:String" x:Key="out_Body">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_8">body</CSharpReference>
+                </OutArgument>
+                <OutArgument x:TypeArguments="jn:JToken" x:Key="out_Json">
+                    <CSharpReference x:TypeArguments="jn:JToken" sap2010:WorkflowViewState.IdRef="CSharpReference`1_9">config</CSharpReference>
+                </OutArgument>
+            </ui:InvokeWorkflowFile.Arguments>
+        </ui:InvokeWorkflowFile>
+        <If DisplayName="/config a reusit?" sap2010:WorkflowViewState.IdRef="If_2">
+            <If.Condition>
+                <InArgument x:TypeArguments="x:Boolean">
+                    <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_14">status != 200</CSharpValue>
+                </InArgument>
+            </If.Condition>
+            <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                    <Throw DisplayName="Opresc robotul: /config" sap2010:WorkflowViewState.IdRef="Throw_2">
+                        <Throw.Exception>
+                            <InArgument x:TypeArguments="s:Exception">
+                                <CSharpValue x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="CSharpValue`1_15">new Exception("GET /config a esuat: " + status.ToString() + " " + body)</CSharpValue>
+                            </InArgument>
+                        </Throw.Exception>
+                    </Throw>
+                </Sequence>
+            </If.Then>
+        </If>
+        <ui:LogMessage Level="Info" DisplayName="Log: configuratia" sap2010:WorkflowViewState.IdRef="LogMessage_3">
+            <ui:LogMessage.Message>
+                <InArgument x:TypeArguments="x:Object">
+                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_16">"Configuratia: " + config.ToString(Formatting.None)</CSharpValue>
+                </InArgument>
+            </ui:LogMessage.Message>
+        </ui:LogMessage>
+        <ui:LogMessage Level="Info" DisplayName="De aici: procesarea proiectului vostru" sap2010:WorkflowViewState.IdRef="LogMessage_4">
+            <ui:LogMessage.Message>
+                <InArgument x:TypeArguments="x:Object">
+                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_17">"Sablonul s-a terminat: adaugati aici procesarea proiectului (cate o regula pe workflow, in Rules/)."</CSharpValue>
+                </InArgument>
+            </ui:LogMessage.Message>
+        </ui:LogMessage>
+    </Sequence>
+</Activity>

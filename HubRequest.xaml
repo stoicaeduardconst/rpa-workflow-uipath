@@ -1,0 +1,550 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="HubRequest" sap2010:ExpressionActivityEditor.ExpressionActivityEditor="C#" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1"
+xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities"
+xmlns:jn="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json"
+xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+xmlns:nhr="clr-namespace:UiPath.Web.Activities.Http;assembly=UiPath.Web.Activities"
+xmlns:nhrm="clr-namespace:UiPath.Web.Activities.Http.Models;assembly=UiPath.Web.Activities"
+xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib"
+xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation"
+xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation"
+xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib"
+xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=mscorlib"
+xmlns:ui="http://schemas.uipath.com/workflow/activities"
+xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <x:Members>
+        <x:Property Name="in_Method" Type="InArgument(x:String)" />
+        <x:Property Name="in_Url" Type="InArgument(x:String)" />
+        <x:Property Name="in_Body" Type="InArgument(x:String)" />
+        <x:Property Name="in_IdempotencyKey" Type="InArgument(x:String)" />
+        <x:Property Name="out_StatusCode" Type="OutArgument(x:Int32)" />
+        <x:Property Name="out_Body" Type="OutArgument(x:String)" />
+        <x:Property Name="out_Json" Type="OutArgument(jn:JToken)" />
+        <x:Property Name="out_Failed" Type="OutArgument(x:Boolean)" />
+        <x:Property Name="out_FilePath" Type="OutArgument(x:String)" />
+    </x:Members>
+    <TextExpression.NamespacesForImplementation>
+        <sco:Collection x:TypeArguments="x:String">
+            <x:String>System.Activities</x:String>
+            <x:String>System.Activities.Statements</x:String>
+            <x:String>System.Activities.Expressions</x:String>
+            <x:String>Microsoft.VisualBasic</x:String>
+            <x:String>Microsoft.VisualBasic.Activities</x:String>
+            <x:String>System</x:String>
+            <x:String>System.Collections</x:String>
+            <x:String>System.Collections.Generic</x:String>
+            <x:String>System.Globalization</x:String>
+            <x:String>System.IO</x:String>
+            <x:String>System.Linq</x:String>
+            <x:String>Newtonsoft.Json</x:String>
+            <x:String>Newtonsoft.Json.Linq</x:String>
+            <x:String>UiPath.Core</x:String>
+            <x:String>UiPath.Core.Activities</x:String>
+            <x:String>UiPath.Web.Activities.Http.Models</x:String>
+        </sco:Collection>
+    </TextExpression.NamespacesForImplementation>
+    <TextExpression.ReferencesForImplementation>
+        <sco:Collection x:TypeArguments="AssemblyReference">
+            <AssemblyReference>Microsoft.CSharp</AssemblyReference>
+            <AssemblyReference>System.Activities</AssemblyReference>
+            <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+            <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+            <AssemblyReference>mscorlib</AssemblyReference>
+            <AssemblyReference>System</AssemblyReference>
+            <AssemblyReference>System.Core</AssemblyReference>
+            <AssemblyReference>System.Linq</AssemblyReference>
+            <AssemblyReference>System.Collections</AssemblyReference>
+            <AssemblyReference>System.Net.Primitives</AssemblyReference>
+            <AssemblyReference>System.Net.Http</AssemblyReference>
+            <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+            <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+            <AssemblyReference>UiPath.Web.Activities</AssemblyReference>
+        </sco:Collection>
+    </TextExpression.ReferencesForImplementation>
+    <Sequence DisplayName="HubRequest: un apel cu politica de reincercare" sap2010:WorkflowViewState.IdRef="Sequence_1">
+        <Sequence.Variables>
+            <Variable x:TypeArguments="nhrm:HttpResponseSummary" Name="response" />
+            <Variable x:TypeArguments="x:Int32" Name="status" Default="0" />
+            <Variable x:TypeArguments="x:String" Name="body" Default="" />
+            <Variable x:TypeArguments="x:Int32" Name="attempt" Default="1" />
+            <Variable x:TypeArguments="x:Int32" Name="waits" Default="0" />
+            <Variable x:TypeArguments="x:Int32" Name="retryAfter" Default="1" />
+            <Variable x:TypeArguments="x:Boolean" Name="done" Default="False" />
+            <Variable x:TypeArguments="x:Boolean" Name="failed" Default="False" />
+            <Variable x:TypeArguments="x:String" Name="filePath" Default="" />
+            <Variable x:TypeArguments="x:String" Name="downloadFolder" />
+        </Sequence.Variables>
+        <Assign DisplayName="Folderul pentru PDF-uri: temp, nu proiectul" sap2010:WorkflowViewState.IdRef="Assign_18">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_1">downloadFolder</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_1">Path.Combine(Path.GetTempPath(), "bpa-documente")</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <ui:CreateDirectory DisplayName="Creeaza folderul (altfel HTTP Request salveaza PDF-ul in proiect)" sap2010:WorkflowViewState.IdRef="CreateDirectory_1">
+            <ui:CreateDirectory.Path>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_2">downloadFolder</CSharpValue>
+                </InArgument>
+            </ui:CreateDirectory.Path>
+        </ui:CreateDirectory>
+        <ui:InterruptibleWhile DisplayName="Pana la un raspuns final" sap2010:WorkflowViewState.IdRef="InterruptibleWhile_1">
+            <ui:InterruptibleWhile.Condition>
+                <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_3">!done</CSharpValue>
+            </ui:InterruptibleWhile.Condition>
+            <ui:InterruptibleWhile.Body>
+                <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+                    <Assign DisplayName="Retry-After implicit: 1 s" sap2010:WorkflowViewState.IdRef="Assign_1">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:Int32">
+                                <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_2">retryAfter</CSharpReference>
+                            </OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:Int32">1</InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <Assign DisplayName="Fara fisier descarcat inca" sap2010:WorkflowViewState.IdRef="Assign_15">
+                        <Assign.To>
+                            <OutArgument x:TypeArguments="x:String">
+                                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_3">filePath</CSharpReference>
+                            </OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                            <InArgument x:TypeArguments="x:String">
+                                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_4">string.Empty</CSharpValue>
+                            </InArgument>
+                        </Assign.Value>
+                    </Assign>
+                    <TryCatch DisplayName="Trimite cererea" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+                        <TryCatch.Try>
+                            <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                                <If DisplayName="POST sau GET" sap2010:WorkflowViewState.IdRef="If_1">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">
+                                            <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_5">string.Equals(in_Method, "POST", StringComparison.OrdinalIgnoreCase)</CSharpValue>
+                                        </InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                                            <nhr:NetHttpRequest DisplayName="POST cu Idempotency-Key" sap2010:WorkflowViewState.IdRef="NetHttpRequest_1" Method="POST" RequestBodyType="Text" RetryPolicyType="None" AuthenticationType="None" ContinueOnError="True" TextPayloadContentType="application/json">
+                                                <nhr:NetHttpRequest.Headers>
+                                                    <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">
+                                                        <CSharpValue x:TypeArguments="scg:Dictionary(x:String, x:String)" sap2010:WorkflowViewState.IdRef="CSharpValue`1_6">new Dictionary&lt;string, string&gt; { { "Idempotency-Key", in_IdempotencyKey } }</CSharpValue>
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.Headers>
+                                                <nhr:NetHttpRequest.RequestUrl>
+                                                    <InArgument x:TypeArguments="x:String">
+                                                        <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_7">in_Url</CSharpValue>
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.RequestUrl>
+                                                <nhr:NetHttpRequest.Result>
+                                                    <OutArgument x:TypeArguments="nhrm:HttpResponseSummary">
+                                                        <CSharpReference x:TypeArguments="nhrm:HttpResponseSummary" sap2010:WorkflowViewState.IdRef="CSharpReference`1_4">response</CSharpReference>
+                                                    </OutArgument>
+                                                </nhr:NetHttpRequest.Result>
+                                                <nhr:NetHttpRequest.TextPayload>
+                                                    <InArgument x:TypeArguments="x:String">
+                                                        <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_8">in_Body</CSharpValue>
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.TextPayload>
+                                                <nhr:NetHttpRequest.TimeoutInMiliseconds>
+                                                    <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+                                                        <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="10000" />
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.TimeoutInMiliseconds>
+                                            </nhr:NetHttpRequest>
+                                        </Sequence>
+                                    </If.Then>
+                                    <If.Else>
+                                        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                                            <nhr:NetHttpRequest DisplayName="GET" sap2010:WorkflowViewState.IdRef="NetHttpRequest_2" Method="GET" RequestBodyType="None" RetryPolicyType="None" AuthenticationType="None" ContinueOnError="True" FileOverwrite="Replace">
+                                                <nhr:NetHttpRequest.OutputFileTargetFolder>
+                                                    <InArgument x:TypeArguments="x:String">
+                                                        <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_9">downloadFolder</CSharpValue>
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.OutputFileTargetFolder>
+                                                <nhr:NetHttpRequest.RequestUrl>
+                                                    <InArgument x:TypeArguments="x:String">
+                                                        <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_10">in_Url</CSharpValue>
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.RequestUrl>
+                                                <nhr:NetHttpRequest.Result>
+                                                    <OutArgument x:TypeArguments="nhrm:HttpResponseSummary">
+                                                        <CSharpReference x:TypeArguments="nhrm:HttpResponseSummary" sap2010:WorkflowViewState.IdRef="CSharpReference`1_5">response</CSharpReference>
+                                                    </OutArgument>
+                                                </nhr:NetHttpRequest.Result>
+                                                <nhr:NetHttpRequest.TimeoutInMiliseconds>
+                                                    <InArgument x:TypeArguments="s:Nullable(x:Int32)">
+                                                        <Literal x:TypeArguments="s:Nullable(x:Int32)" Value="10000" />
+                                                    </InArgument>
+                                                </nhr:NetHttpRequest.TimeoutInMiliseconds>
+                                            </nhr:NetHttpRequest>
+                                        </Sequence>
+                                    </If.Else>
+                                </If>
+                                <Assign DisplayName="Status" sap2010:WorkflowViewState.IdRef="Assign_2">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Int32">
+                                            <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_6">status</CSharpReference>
+                                        </OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Int32">
+                                            <CSharpValue x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpValue`1_11">(int)response.StatusCode</CSharpValue>
+                                        </InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <Assign DisplayName="Corpul raspunsului" sap2010:WorkflowViewState.IdRef="Assign_3">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:String">
+                                            <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_7">body</CSharpReference>
+                                        </OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:String">
+                                            <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_12">response.TextContent ?? ""</CSharpValue>
+                                        </InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <Assign DisplayName="Fisierul descarcat (PDF)" sap2010:WorkflowViewState.IdRef="Assign_16">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:String">
+                                            <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_8">filePath</CSharpReference>
+                                        </OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:String">
+                                            <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_13">response.File == null ? string.Empty : response.File.LocalPath</CSharpValue>
+                                        </InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <Assign DisplayName="Retry-After din antet" sap2010:WorkflowViewState.IdRef="Assign_4">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Int32">
+                                            <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_9">retryAfter</CSharpReference>
+                                        </OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Int32">
+                                            <CSharpValue x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpValue`1_14">response.Headers == null ? 1 : response.Headers.Where(h =&gt; string.Equals(h.Key, "Retry-After", StringComparison.OrdinalIgnoreCase)).Select(h =&gt; int.Parse(h.Value.Trim(), CultureInfo.InvariantCulture)).DefaultIfEmpty(1).First()</CSharpValue>
+                                        </InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                            </Sequence>
+                        </TryCatch.Try>
+                        <TryCatch.Catches>
+                            <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                                <ActivityAction x:TypeArguments="s:Exception">
+                                    <ActivityAction.Argument>
+                                        <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                                    </ActivityAction.Argument>
+                                    <Sequence DisplayName="Catch: timeout sau eroare de retea" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                                        <Assign DisplayName="Status 0 = fara raspuns" sap2010:WorkflowViewState.IdRef="Assign_5">
+                                            <Assign.To>
+                                                <OutArgument x:TypeArguments="x:Int32">
+                                                    <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_10">status</CSharpReference>
+                                                </OutArgument>
+                                            </Assign.To>
+                                            <Assign.Value>
+                                                <InArgument x:TypeArguments="x:Int32">0</InArgument>
+                                            </Assign.Value>
+                                        </Assign>
+                                        <Assign DisplayName="Mesajul erorii" sap2010:WorkflowViewState.IdRef="Assign_6">
+                                            <Assign.To>
+                                                <OutArgument x:TypeArguments="x:String">
+                                                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_11">body</CSharpReference>
+                                                </OutArgument>
+                                            </Assign.To>
+                                            <Assign.Value>
+                                                <InArgument x:TypeArguments="x:String">
+                                                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_15">exception.GetType().Name + ": " + exception.Message</CSharpValue>
+                                                </InArgument>
+                                            </Assign.Value>
+                                        </Assign>
+                                    </Sequence>
+                                </ActivityAction>
+                            </Catch>
+                        </TryCatch.Catches>
+                    </TryCatch>
+                    <If DisplayName="429?" sap2010:WorkflowViewState.IdRef="If_2">
+                        <If.Condition>
+                            <InArgument x:TypeArguments="x:Boolean">
+                                <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_16">status == 429</CSharpValue>
+                            </InArgument>
+                        </If.Condition>
+                        <If.Then>
+                            <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_7">
+                                <If DisplayName="RUN_REQUEST_LIMIT?" sap2010:WorkflowViewState.IdRef="If_3">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">
+                                            <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_17">body.Contains("RUN_REQUEST_LIMIT")</CSharpValue>
+                                        </InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_8">
+                                            <Throw DisplayName="Rularea si-a epuizat cererile" sap2010:WorkflowViewState.IdRef="Throw_1">
+                                                <Throw.Exception>
+                                                    <InArgument x:TypeArguments="s:Exception">
+                                                        <CSharpValue x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="CSharpValue`1_18">new Exception("RUN_REQUEST_LIMIT: rularea si-a epuizat cererile. " + body)</CSharpValue>
+                                                    </InArgument>
+                                                </Throw.Exception>
+                                            </Throw>
+                                        </Sequence>
+                                    </If.Then>
+                                </If>
+                                <Assign DisplayName="waits + 1" sap2010:WorkflowViewState.IdRef="Assign_7">
+                                    <Assign.To>
+                                        <OutArgument x:TypeArguments="x:Int32">
+                                            <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_12">waits</CSharpReference>
+                                        </OutArgument>
+                                    </Assign.To>
+                                    <Assign.Value>
+                                        <InArgument x:TypeArguments="x:Int32">
+                                            <CSharpValue x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpValue`1_19">waits + 1</CSharpValue>
+                                        </InArgument>
+                                    </Assign.Value>
+                                </Assign>
+                                <If DisplayName="Peste 10 asteptari?" sap2010:WorkflowViewState.IdRef="If_4">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">
+                                            <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_20">waits &gt; 10</CSharpValue>
+                                        </InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
+                                            <ui:LogMessage Level="Warn" DisplayName="Apel esuat: 429 de prea multe ori" sap2010:WorkflowViewState.IdRef="LogMessage_1">
+                                                <ui:LogMessage.Message>
+                                                    <InArgument x:TypeArguments="x:Object">
+                                                        <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_21">"Apel esuat dupa 10 asteptari la 429: " + in_Method + " " + in_Url</CSharpValue>
+                                                    </InArgument>
+                                                </ui:LogMessage.Message>
+                                            </ui:LogMessage>
+                                            <Assign DisplayName="Esuat: 429 de prea multe ori" sap2010:WorkflowViewState.IdRef="Assign_19">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:Boolean">
+                                                        <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_13">failed</CSharpReference>
+                                                    </OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                            <Assign DisplayName="Gata: 429 de prea multe ori" sap2010:WorkflowViewState.IdRef="Assign_8">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:Boolean">
+                                                        <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_14">done</CSharpReference>
+                                                    </OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                        </Sequence>
+                                    </If.Then>
+                                    <If.Else>
+                                        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_10">
+                                            <ui:LogMessage Level="Warn" DisplayName="Log: astept dupa 429" sap2010:WorkflowViewState.IdRef="LogMessage_2">
+                                                <ui:LogMessage.Message>
+                                                    <InArgument x:TypeArguments="x:Object">
+                                                        <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_22">"Reincercare dupa 429 (asteptarea " + waits.ToString() + "/10, " + retryAfter.ToString() + " s): " + in_Method + " " + in_Url</CSharpValue>
+                                                    </InArgument>
+                                                </ui:LogMessage.Message>
+                                            </ui:LogMessage>
+                                            <Delay DisplayName="Asteapta Retry-After (429)" sap2010:WorkflowViewState.IdRef="Delay_1">
+                                                <Delay.Duration>
+                                                    <InArgument x:TypeArguments="s:TimeSpan">
+                                                        <CSharpValue x:TypeArguments="s:TimeSpan" sap2010:WorkflowViewState.IdRef="CSharpValue`1_23">TimeSpan.FromSeconds(retryAfter)</CSharpValue>
+                                                    </InArgument>
+                                                </Delay.Duration>
+                                            </Delay>
+                                        </Sequence>
+                                    </If.Else>
+                                </If>
+                            </Sequence>
+                        </If.Then>
+                        <If.Else>
+                            <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_11">
+                                <If DisplayName="500, 502, 503, 504 sau fara raspuns?" sap2010:WorkflowViewState.IdRef="If_5">
+                                    <If.Condition>
+                                        <InArgument x:TypeArguments="x:Boolean">
+                                            <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_24">new int[] { 0, 500, 502, 503, 504 }.Contains(status)</CSharpValue>
+                                        </InArgument>
+                                    </If.Condition>
+                                    <If.Then>
+                                        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                                            <If DisplayName="RUN_PAUSED?" sap2010:WorkflowViewState.IdRef="If_7">
+                                                <If.Condition>
+                                                    <InArgument x:TypeArguments="x:Boolean">
+                                                        <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_25">status == 503 &amp;&amp; body.Contains("RUN_PAUSED")</CSharpValue>
+                                                    </InArgument>
+                                                </If.Condition>
+                                                <If.Then>
+                                                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_16">
+                                                        <Throw DisplayName="Rularea e in pauza: robotul se opreste" sap2010:WorkflowViewState.IdRef="Throw_2">
+                                                            <Throw.Exception>
+                                                                <InArgument x:TypeArguments="s:Exception">
+                                                                    <CSharpValue x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="CSharpValue`1_26">new Exception("RUN_PAUSED: runner-ul a oprit rularea pentru testul de repornire; robotul se opreste si va fi pornit din nou.")</CSharpValue>
+                                                                </InArgument>
+                                                            </Throw.Exception>
+                                                        </Throw>
+                                                    </Sequence>
+                                                </If.Then>
+                                            </If>
+                                            <If DisplayName="A treia incercare?" sap2010:WorkflowViewState.IdRef="If_6">
+                                                <If.Condition>
+                                                    <InArgument x:TypeArguments="x:Boolean">
+                                                        <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_27">attempt &gt;= 3</CSharpValue>
+                                                    </InArgument>
+                                                </If.Condition>
+                                                <If.Then>
+                                                    <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
+                                                        <ui:LogMessage Level="Warn" DisplayName="Apel esuat dupa 3 incercari" sap2010:WorkflowViewState.IdRef="LogMessage_3">
+                                                            <ui:LogMessage.Message>
+                                                                <InArgument x:TypeArguments="x:Object">
+                                                                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_28">"Apel esuat dupa 3 incercari (ultimul status " + status.ToString() + "): " + in_Method + " " + in_Url</CSharpValue>
+                                                                </InArgument>
+                                                            </ui:LogMessage.Message>
+                                                        </ui:LogMessage>
+                                                        <Assign DisplayName="Esuat: 3 incercari" sap2010:WorkflowViewState.IdRef="Assign_20">
+                                                            <Assign.To>
+                                                                <OutArgument x:TypeArguments="x:Boolean">
+                                                                    <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_15">failed</CSharpReference>
+                                                                </OutArgument>
+                                                            </Assign.To>
+                                                            <Assign.Value>
+                                                                <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                                                            </Assign.Value>
+                                                        </Assign>
+                                                        <Assign DisplayName="Gata: 3 incercari esuate" sap2010:WorkflowViewState.IdRef="Assign_9">
+                                                            <Assign.To>
+                                                                <OutArgument x:TypeArguments="x:Boolean">
+                                                                    <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_16">done</CSharpReference>
+                                                                </OutArgument>
+                                                            </Assign.To>
+                                                            <Assign.Value>
+                                                                <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                                                            </Assign.Value>
+                                                        </Assign>
+                                                    </Sequence>
+                                                </If.Then>
+                                                <If.Else>
+                                                    <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_14">
+                                                        <ui:LogMessage Level="Warn" DisplayName="Log: reincercare" sap2010:WorkflowViewState.IdRef="LogMessage_4">
+                                                            <ui:LogMessage.Message>
+                                                                <InArgument x:TypeArguments="x:Object">
+                                                                    <CSharpValue x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpValue`1_29">"Reincercare " + (attempt + 1).ToString() + "/3 dupa status " + status.ToString() + " (" + retryAfter.ToString() + " s): " + in_Method + " " + in_Url</CSharpValue>
+                                                                </InArgument>
+                                                            </ui:LogMessage.Message>
+                                                        </ui:LogMessage>
+                                                        <Delay DisplayName="Asteapta Retry-After (5xx)" sap2010:WorkflowViewState.IdRef="Delay_2">
+                                                            <Delay.Duration>
+                                                                <InArgument x:TypeArguments="s:TimeSpan">
+                                                                    <CSharpValue x:TypeArguments="s:TimeSpan" sap2010:WorkflowViewState.IdRef="CSharpValue`1_30">TimeSpan.FromSeconds(retryAfter)</CSharpValue>
+                                                                </InArgument>
+                                                            </Delay.Duration>
+                                                        </Delay>
+                                                        <Assign DisplayName="attempt + 1" sap2010:WorkflowViewState.IdRef="Assign_10">
+                                                            <Assign.To>
+                                                                <OutArgument x:TypeArguments="x:Int32">
+                                                                    <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_17">attempt</CSharpReference>
+                                                                </OutArgument>
+                                                            </Assign.To>
+                                                            <Assign.Value>
+                                                                <InArgument x:TypeArguments="x:Int32">
+                                                                    <CSharpValue x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpValue`1_31">attempt + 1</CSharpValue>
+                                                                </InArgument>
+                                                            </Assign.Value>
+                                                        </Assign>
+                                                    </Sequence>
+                                                </If.Else>
+                                            </If>
+                                        </Sequence>
+                                    </If.Then>
+                                    <If.Else>
+                                        <Sequence DisplayName="Else: raspuns final" sap2010:WorkflowViewState.IdRef="Sequence_15">
+                                            <Assign DisplayName="Gata: raspuns final" sap2010:WorkflowViewState.IdRef="Assign_11">
+                                                <Assign.To>
+                                                    <OutArgument x:TypeArguments="x:Boolean">
+                                                        <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_18">done</CSharpReference>
+                                                    </OutArgument>
+                                                </Assign.To>
+                                                <Assign.Value>
+                                                    <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                                                </Assign.Value>
+                                            </Assign>
+                                        </Sequence>
+                                    </If.Else>
+                                </If>
+                            </Sequence>
+                        </If.Else>
+                    </If>
+                </Sequence>
+            </ui:InterruptibleWhile.Body>
+        </ui:InterruptibleWhile>
+        <Assign DisplayName="out_StatusCode" sap2010:WorkflowViewState.IdRef="Assign_12">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Int32">
+                    <CSharpReference x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpReference`1_19">out_StatusCode</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Int32">
+                    <CSharpValue x:TypeArguments="x:Int32" sap2010:WorkflowViewState.IdRef="CSharpValue`1_32">status</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_Body" sap2010:WorkflowViewState.IdRef="Assign_13">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_20">out_Body</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_33">body</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_Failed" sap2010:WorkflowViewState.IdRef="Assign_21">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:Boolean">
+                    <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_21">out_Failed</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:Boolean">
+                    <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_34">failed</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_FilePath" sap2010:WorkflowViewState.IdRef="Assign_17">
+            <Assign.To>
+                <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_22">out_FilePath</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_35">filePath</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+        <Assign DisplayName="out_Json: date si sume raman text" sap2010:WorkflowViewState.IdRef="Assign_14">
+            <Assign.To>
+                <OutArgument x:TypeArguments="jn:JToken">
+                    <CSharpReference x:TypeArguments="jn:JToken" sap2010:WorkflowViewState.IdRef="CSharpReference`1_23">out_Json</CSharpReference>
+                </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+                <InArgument x:TypeArguments="jn:JToken">
+                    <CSharpValue x:TypeArguments="jn:JToken" sap2010:WorkflowViewState.IdRef="CSharpValue`1_36">body.TrimStart().StartsWith("{") || body.TrimStart().StartsWith("[") ? JsonConvert.DeserializeObject&lt;JToken&gt;(body, new JsonSerializerSettings { DateParseHandling = DateParseHandling.None, FloatParseHandling = FloatParseHandling.Decimal }) : null</CSharpValue>
+                </InArgument>
+            </Assign.Value>
+        </Assign>
+    </Sequence>
+</Activity>
