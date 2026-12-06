@@ -1,0 +1,363 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Extraction_ExtractUbl" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sxl="clr-namespace:System.Xml.Linq;assembly=System.Private.Xml.Linq" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_XmlString" Type="InArgument(x:String)" />
+    <x:Property Name="out_Invoice" Type="OutArgument(njl:JObject)" />
+    <x:Property Name="out_ExtractionFailed" Type="OutArgument(x:Boolean)" />
+    <x:Property Name="out_ErrorMessage" Type="OutArgument(x:String)" />
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Xml.XDocument</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Web.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Extract UBL invoice" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sxl:XDocument" Name="xmlDocument" />
+      <Variable x:TypeArguments="x:Object" Name="xpathInvoiceNumber" />
+      <Variable x:TypeArguments="x:String" Name="invoiceNumber" />
+      <Variable x:TypeArguments="x:String" Name="issueDate" />
+      <Variable x:TypeArguments="x:String" Name="dueDate" />
+      <Variable x:TypeArguments="x:String" Name="deliveryDate" />
+      <Variable x:TypeArguments="x:String" Name="supplierCui" />
+      <Variable x:TypeArguments="x:String" Name="iban" />
+      <Variable x:TypeArguments="x:String" Name="currency" />
+      <Variable x:TypeArguments="x:String" Name="poNumber" />
+      <Variable x:TypeArguments="x:String" Name="netAmount" />
+      <Variable x:TypeArguments="x:String" Name="vatAmount" />
+      <Variable x:TypeArguments="x:String" Name="grossAmount" />
+      <Variable x:TypeArguments="njl:JArray" Name="lines" />
+      <Variable x:TypeArguments="x:Boolean" Default="False" Name="failed" />
+      <Variable x:TypeArguments="x:String" Name="errorMessage" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <TryCatch DisplayName="Parse and validate UBL" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+      <TryCatch.Try>
+        <Sequence DisplayName="Parse UBL" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <ui:DeserializeXml DisplayName="Deserialize UBL XML" sap2010:WorkflowViewState.IdRef="DeserializeXml_1">
+            <ui:DeserializeXml.XMLDocument>
+              <OutArgument x:TypeArguments="sxl:XDocument">
+                <CSharpReference x:TypeArguments="sxl:XDocument" sap2010:WorkflowViewState.IdRef="CSharpReference`1_1">xmlDocument</CSharpReference>
+              </OutArgument>
+            </ui:DeserializeXml.XMLDocument>
+            <ui:DeserializeXml.XMLString>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_1">in_XmlString</CSharpValue>
+              </InArgument>
+            </ui:DeserializeXml.XMLString>
+          </ui:DeserializeXml>
+          <ui:ExecuteXPath XMLString="{x:Null}" DisplayName="Read invoice number with XPath" sap2010:WorkflowViewState.IdRef="ExecuteXPath_1">
+            <ui:ExecuteXPath.ExistingXML>
+              <InArgument x:TypeArguments="sxl:XDocument">
+                <CSharpValue x:TypeArguments="sxl:XDocument" sap2010:WorkflowViewState.IdRef="CSharpValue`1_2">xmlDocument</CSharpValue>
+              </InArgument>
+            </ui:ExecuteXPath.ExistingXML>
+            <ui:ExecuteXPath.Result>
+              <OutArgument x:TypeArguments="x:Object">
+                <CSharpReference x:TypeArguments="x:Object" sap2010:WorkflowViewState.IdRef="CSharpReference`1_2">xpathInvoiceNumber</CSharpReference>
+              </OutArgument>
+            </ui:ExecuteXPath.Result>
+            <ui:ExecuteXPath.XPathExpression>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_3">"string(/*[local-name()='Invoice']/*[local-name()='ID'])"</CSharpValue>
+              </InArgument>
+            </ui:ExecuteXPath.XPathExpression>
+          </ui:ExecuteXPath>
+          <Assign DisplayName="Read required invoice fields" sap2010:WorkflowViewState.IdRef="Assign_1">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_3">invoiceNumber</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_4">xpathInvoiceNumber.ToString().Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read UBL dates and identity" sap2010:WorkflowViewState.IdRef="Assign_2">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_4">issueDate</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_5">xmlDocument.Root.Element(XName.Get("IssueDate", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read due date" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_5">dueDate</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_6">xmlDocument.Root.Element(XName.Get("DueDate", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read supplier CUI" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_6">supplierCui</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_7">xmlDocument.Root.Elements(XName.Get("AccountingSupplierParty", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("Party", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("PartyTaxScheme", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("CompanyID", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value.Replace(" ", string.Empty).Trim().ToUpperInvariant().StartsWith("RO") ? xmlDocument.Root.Elements(XName.Get("AccountingSupplierParty", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("Party", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("PartyTaxScheme", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("CompanyID", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value.Replace(" ", string.Empty).Trim().ToUpperInvariant().Substring(2) : xmlDocument.Root.Elements(XName.Get("AccountingSupplierParty", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("Party", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("PartyTaxScheme", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("CompanyID", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value.Replace(" ", string.Empty).Trim().ToUpperInvariant()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read IBAN and currency" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_7">iban</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_8">xmlDocument.Root.Descendants(XName.Get("PaymentMeans", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Descendants(XName.Get("PayeeFinancialAccount", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("ID", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value.Replace(" ", string.Empty).Trim().ToUpperInvariant()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read currency and optional order" sap2010:WorkflowViewState.IdRef="Assign_6">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_8">currency</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_9">xmlDocument.Root.Element(XName.Get("DocumentCurrencyCode", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim().ToUpperInvariant()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read purchase order and delivery" sap2010:WorkflowViewState.IdRef="Assign_7">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_9">poNumber</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_10">xmlDocument.Root.Descendants(XName.Get("OrderReference", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("ID", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Select(e =&gt; e.Value.Trim()).FirstOrDefault()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read delivery date" sap2010:WorkflowViewState.IdRef="Assign_13">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_10">deliveryDate</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_11">xmlDocument.Root.Descendants(XName.Get("Delivery", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Elements(XName.Get("ActualDeliveryDate", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Select(e =&gt; e.Value.Trim()).FirstOrDefault()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read declared totals" sap2010:WorkflowViewState.IdRef="Assign_8">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_11">netAmount</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_12">xmlDocument.Root.Element(XName.Get("LegalMonetaryTotal", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("TaxExclusiveAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read declared VAT" sap2010:WorkflowViewState.IdRef="Assign_9">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_12">vatAmount</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_13">xmlDocument.Root.Element(XName.Get("TaxTotal", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("TaxAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Read declared gross" sap2010:WorkflowViewState.IdRef="Assign_10">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:String">
+                <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_13">grossAmount</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:String">
+                <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_14">xmlDocument.Root.Element(XName.Get("LegalMonetaryTotal", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("TaxInclusiveAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Validate required dates and amounts" sap2010:WorkflowViewState.IdRef="Assign_11">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Boolean">
+                <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_15">failed</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Boolean">
+                <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_15">!(!string.IsNullOrWhiteSpace(invoiceNumber) &amp;&amp; !string.IsNullOrWhiteSpace(supplierCui) &amp;&amp; !string.IsNullOrWhiteSpace(iban) &amp;&amp; !string.IsNullOrWhiteSpace(currency) &amp;&amp; xmlDocument.Root.Elements(XName.Get("InvoiceLine", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Any() &amp;&amp; xmlDocument.Root.Elements(XName.Get("InvoiceLine", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).All(e =&gt; e.Element(XName.Get("InvoicedQuantity", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")) != null &amp;&amp; e.Element(XName.Get("Price", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")) != null &amp;&amp; e.Element(XName.Get("Price", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("PriceAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")) != null &amp;&amp; e.Element(XName.Get("LineExtensionAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")) != null &amp;&amp; e.Descendants(XName.Get("Percent", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Any() &amp;&amp; decimal.Parse(e.Element(XName.Get("InvoicedQuantity", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value, CultureInfo.InvariantCulture) &gt;= 0m &amp;&amp; decimal.Parse(e.Element(XName.Get("Price", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("PriceAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value, CultureInfo.InvariantCulture) &gt;= 0m &amp;&amp; decimal.Parse(e.Element(XName.Get("LineExtensionAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value, CultureInfo.InvariantCulture) &gt;= 0m &amp;&amp; decimal.Parse(e.Descendants(XName.Get("Percent", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value, CultureInfo.InvariantCulture) &gt;= 0m) &amp;&amp; DateTime.ParseExact(issueDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None) &gt; DateTime.MinValue &amp;&amp; DateTime.ParseExact(dueDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None) &gt; DateTime.MinValue &amp;&amp; decimal.Parse(netAmount, CultureInfo.InvariantCulture) &gt;= 0m &amp;&amp; decimal.Parse(vatAmount, CultureInfo.InvariantCulture) &gt;= 0m &amp;&amp; decimal.Parse(grossAmount, CultureInfo.InvariantCulture) &gt;= 0m)</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Build invoice line array" sap2010:WorkflowViewState.IdRef="Assign_12">
+            <Assign.To>
+              <OutArgument x:TypeArguments="njl:JArray">
+                <CSharpReference x:TypeArguments="njl:JArray" sap2010:WorkflowViewState.IdRef="CSharpReference`1_14">lines</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="njl:JArray">
+                <CSharpValue x:TypeArguments="njl:JArray" sap2010:WorkflowViewState.IdRef="CSharpValue`1_16">new JArray(xmlDocument.Root.Elements(XName.Get("InvoiceLine", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Select(e =&gt; new JObject(new JProperty("quantity", e.Element(XName.Get("InvoicedQuantity", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()), new JProperty("unit_price", e.Element(XName.Get("Price", "urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2")).Element(XName.Get("PriceAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()), new JProperty("declared_net", e.Element(XName.Get("LineExtensionAmount", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).Value.Trim()), new JProperty("vat_rate", e.Descendants(XName.Get("Percent", "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2")).First().Value.Trim()))))</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </TryCatch.Try>
+      <TryCatch.Catches>
+        <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+          <ActivityAction x:TypeArguments="s:Exception">
+            <ActivityAction.Argument>
+              <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+            </ActivityAction.Argument>
+            <Sequence DisplayName="Extraction failed" sap2010:WorkflowViewState.IdRef="Sequence_3">
+              <Assign DisplayName="Mark extraction failed" sap2010:WorkflowViewState.IdRef="Assign_14">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:Boolean">
+                    <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_16">failed</CSharpReference>
+                  </OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+                </Assign.Value>
+              </Assign>
+              <Assign DisplayName="Capture extraction error" sap2010:WorkflowViewState.IdRef="Assign_15">
+                <Assign.To>
+                  <OutArgument x:TypeArguments="x:String">
+                    <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_17">errorMessage</CSharpReference>
+                  </OutArgument>
+                </Assign.To>
+                <Assign.Value>
+                  <InArgument x:TypeArguments="x:String">
+                    <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_17">exception.Message</CSharpValue>
+                  </InArgument>
+                </Assign.Value>
+              </Assign>
+            </Sequence>
+          </ActivityAction>
+        </Catch>
+      </TryCatch.Catches>
+    </TryCatch>
+    <If DisplayName="Return extracted invoice or failure" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Condition>
+        <InArgument x:TypeArguments="x:Boolean">
+          <CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_18">failed</CSharpValue>
+        </InArgument>
+      </If.Condition>
+      <If.Then>
+        <Sequence DisplayName="Return failure" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <Assign DisplayName="Return empty invoice" sap2010:WorkflowViewState.IdRef="Assign_16">
+            <Assign.To>
+              <OutArgument x:TypeArguments="njl:JObject">
+                <CSharpReference x:TypeArguments="njl:JObject" sap2010:WorkflowViewState.IdRef="CSharpReference`1_18">out_Invoice</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="njl:JObject">
+                <CSharpValue x:TypeArguments="njl:JObject" sap2010:WorkflowViewState.IdRef="CSharpValue`1_19">null</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Return failure flag" sap2010:WorkflowViewState.IdRef="Assign_17">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Boolean">
+                <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_19">out_ExtractionFailed</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Boolean">True</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Return invoice" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <Assign DisplayName="Return invoice object" sap2010:WorkflowViewState.IdRef="Assign_18">
+            <Assign.To>
+              <OutArgument x:TypeArguments="njl:JObject">
+                <CSharpReference x:TypeArguments="njl:JObject" sap2010:WorkflowViewState.IdRef="CSharpReference`1_20">out_Invoice</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="njl:JObject">
+                <CSharpValue x:TypeArguments="njl:JObject" sap2010:WorkflowViewState.IdRef="CSharpValue`1_20">new JObject(new JProperty("invoice_number_raw", invoiceNumber), new JProperty("invoice_number", Regex.Replace(Regex.Replace(Regex.Replace(invoiceNumber.ToUpperInvariant(), "[^A-Z0-9]", string.Empty), "(^|[^0-9])0+([1-9][0-9]*)", "$1$2"), "(^|[^0-9])0+(?=[^0-9]|$)", "$10")), new JProperty("supplier_cui", supplierCui), new JProperty("iban", iban), new JProperty("currency", currency), new JProperty("po_number", poNumber), new JProperty("issue_date", issueDate), new JProperty("due_date", dueDate), new JProperty("delivery_date", deliveryDate), new JProperty("net_amount", netAmount), new JProperty("vat_amount", vatAmount), new JProperty("gross_amount", grossAmount), new JProperty("lines", lines))</CSharpValue>
+              </InArgument>
+            </Assign.Value>
+          </Assign>
+          <Assign DisplayName="Return success flag" sap2010:WorkflowViewState.IdRef="Assign_19">
+            <Assign.To>
+              <OutArgument x:TypeArguments="x:Boolean">
+                <CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_21">out_ExtractionFailed</CSharpReference>
+              </OutArgument>
+            </Assign.To>
+            <Assign.Value>
+              <InArgument x:TypeArguments="x:Boolean">False</InArgument>
+            </Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Else>
+    </If>
+    <Assign DisplayName="Return extraction message" sap2010:WorkflowViewState.IdRef="Assign_20">
+      <Assign.To>
+        <OutArgument x:TypeArguments="x:String">
+          <CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_22">out_ErrorMessage</CSharpReference>
+        </OutArgument>
+      </Assign.To>
+      <Assign.Value>
+        <InArgument x:TypeArguments="x:String">
+          <CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_21">errorMessage ?? string.Empty</CSharpValue>
+        </InArgument>
+      </Assign.Value>
+    </Assign>
+  </Sequence>
+</Activity>

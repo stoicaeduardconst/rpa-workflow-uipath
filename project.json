@@ -4,6 +4,7 @@
   "description": "Project",
   "main": "Main.xaml",
   "dependencies": {
+    "UiPath.PDF.Activities": "[4.7.0]",
     "UiPath.System.Activities": "[26.10.0]",
     "UiPath.WebAPI.Activities": "[2.5.2]"
   },

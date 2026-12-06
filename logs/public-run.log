@@ -1,0 +1,126 @@
+Run run_a42d45349c5dbc93: project A, suite public, business date 2026-11-16, 12 scenario(s).
+BASE_URL = https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig
+$ /Users/stoicaeduard/.nvm/versions/node/v24.18.0/bin/uip rpa run --file-path Main.xaml --project-dir /Users/stoicaeduard/Documents/UiPath/rpa-workflow-uipath --input-arguments in_BaseUrl=https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig
+[Information] Validating Main.xaml and what it invokes (23 file(s) reachable from the target)...
+[Information] Building for execution...
+[Information] Starting execution...
+[Information] SablonFaza2CS execution started
+[Information] Pornesc procesarea pe https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-52959178.pdf"}
+[Information] DOC-52959178 | RECORDED | APPROVED | []
+[Information] DOC-10296452 | RECORDED | MANUAL_REVIEW | [PO_BALANCE_EXCEEDED]
+[Information] DOC-11785625 | RECORDED | MANUAL_REVIEW | [TOTAL_MISMATCH]
+[Warning] Reincercare 2/3 dupa status 500 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Warning] Reincercare 3/3 dupa status 500 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Warning] Apel esuat dupa 3 incercari (ultimul status 500): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Warning] DOC-12411814: POST /decisions a esuat definitiv (500 x3)
+[Information] DOC-12411814 | FAILED | APPROVED | []
+[Warning] Reincercare dupa 429 (asteptarea 1/10, 1 s): GET https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/suppliers/70576099
+[Warning] Reincercare 2/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Information] DOC-16313769 | RECORDED | APPROVED | []
+[Information] DOC-43557889 | RECORDED | MANUAL_REVIEW | [PO_BALANCE_EXCEEDED]
+[Warning] DOC-58724278: document ilizibil: Unexpected end of file has occurred. The following elements are not closed: Invoice. Line 37, position 22.
+[Information] DOC-58724278 | RECORDED | MANUAL_REVIEW | [EXTRACTION_FAILED]
+[Information] DOC-62256874 | RECORDED | APPROVED | []
+[Information] DOC-62871827 | RECORDED | MANUAL_REVIEW | [SUPPLIER_UNKNOWN]
+[Information] DOC-68323025 | RECORDED | APPROVED | []
+[Information] DOC-83297689 | RECORDED | DUPLICATE | [DUPLICATE_INVOICE]
+[Information] DOC-89503911 | RECORDED | REJECTED | [ABOVE_APPROVAL_LIMIT, IBAN_MISMATCH, SUPPLIER_BLOCKED]
+[Information] DOC-97898768 | RECORDED | MANUAL_REVIEW | [PO_MISSING]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-16587731.pdf"}
+[Information] DOC-16587731 | RECORDED | REJECTED | [SUPPLIER_UNKNOWN, VAT_RATE_INVALID]
+[Information] DOC-27570240 | ALREADY_PROCESSED | APPROVED | []
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-43391691.pdf"}
+[Information] DOC-43391691 | RECORDED | REJECTED | [DUE_DATE_BEFORE_ISSUE]
+[Information] DOC-51856934 | RECORDED | APPROVED | []
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-63773909.pdf"}
+[Information] DOC-63773909 | RECORDED | MANUAL_REVIEW | [TOTAL_MISMATCH]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-65595447.pdf"}
+[Information] DOC-65595447 | RECORDED | APPROVED | []
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-77465683.pdf"}
+[Information] DOC-77465683 | RECORDED | REJECTED | [SUPPLIER_INACTIVE]
+[Warning] Reincercare 2/3 dupa status 503 (1 s): GET https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/documents/DOC-80991890
+[Warning] Reincercare dupa 429 (asteptarea 1/10, 1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/notifications
+[Warning] Reincercare 2/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/notifications
+[Information] DOC-80991890 | RECORDED | REJECTED | [SUPPLIER_INACTIVE]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-90333751.pdf"}
+[Information] DOC-90333751 | RECORDED | MANUAL_REVIEW | [PO_NOT_FOUND]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-93777977.pdf"}
+[Information] DOC-93777977 | RECORDED | MANUAL_REVIEW | [IBAN_MISMATCH]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-97380805.pdf"}
+[Warning] DOC-97380805: document ilizibil: The given key 'Invoice number' was not present in the dictionary.
+[Information] DOC-97380805 | RECORDED | MANUAL_REVIEW | [EXTRACTION_FAILED]
+[Information] DOC-29951524 | RECORDED | APPROVED | []
+[Information] DOC-30523832 | RECORDED | MANUAL_REVIEW | [INVOICE_BEFORE_PO]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-32587887.pdf"}
+[Information] DOC-32587887 | RECORDED | APPROVED | []
+[Information] DOC-41084278 | RECORDED | REJECTED | [VAT_RATE_INVALID]
+[Information] DOC-53687496 | RECORDED | APPROVED | []
+[Information] DOC-58271366 | RECORDED | REJECTED | [DUE_DATE_BEFORE_ISSUE, PO_MISSING]
+[Information] DOC-58778443 | RECORDED | REJECTED | [SUPPLIER_BLOCKED]
+[Information] DOC-75691043 | RECORDED | REJECTED | [PO_SUPPLIER_MISMATCH]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-75724259.pdf"}
+[Information] DOC-75724259 | RECORDED | APPROVED | []
+[Information] DOC-84939432 | RECORDED | MANUAL_REVIEW | [ABOVE_APPROVAL_LIMIT]
+[Information] DOC-99181086 | ALREADY_PROCESSED | REJECTED | [SUPPLIER_BLOCKED]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-13849791.pdf"}
+[Information] DOC-13849791 | RECORDED | APPROVED | []
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-27434249.pdf"}
+[Warning] DOC-27434249: document ilizibil: The DateTime represented by the string '31.02.2026' is not supported in calendar 'System.Globalization.GregorianCalendar'.
+[Information] DOC-27434249 | RECORDED | MANUAL_REVIEW | [EXTRACTION_FAILED]
+[Information] DOC-41234136 | RECORDED | MANUAL_REVIEW | [PO_BALANCE_EXCEEDED]
+[Information] DOC-42396169 | RECORDED | REJECTED | [PO_CLOSED]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-45152428.pdf"}
+[Information] DOC-45152428 | RECORDED | DUPLICATE | [DUPLICATE_INVOICE]
+[Information] DOC-80660104 | RECORDED | APPROVED | []
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-93199556.pdf"}
+[Information] DOC-93199556 | RECORDED | APPROVED | []
+[Warning] Reincercare 2/3 dupa status 500 (1 s): GET https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/purchase-orders/PO-262859
+[Warning] Reincercare 2/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Warning] Reincercare dupa 429 (asteptarea 1/10, 1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Warning] Reincercare 3/3 dupa status 503 (1 s): POST https://apb.majordom.tech/r/ykfwyzN9HPEJfO4JMIr2Ig/decisions
+[Information] DOC-96463203 | RECORDED | APPROVED | []
+[Information] DOC-99716295 | RECORDED | MANUAL_REVIEW | [INVOICE_BEFORE_PO, TOTAL_MISMATCH]
+[Information] DOC-18270528 | RECORDED | REJECTED | [VAT_RATE_INVALID]
+[Information] DOC-43547216 | RECORDED | REJECTED | [CURRENCY_MISMATCH]
+[Trace] {"activityName":"UiPath.PDF.Activities.PDF.ReadPDFText","org":"459d199b-0524-4cf0-a9fb-b8cfea7abd39","tenant":"155abc71-e9ea-43ac-9f7a-27ed83c57383","user":"eduard.stoica2601@stud.acs.upb.ro","file":"/var/folders/6x/bpsn1kxs2_17kv4g040sj59r0000gn/T/bpa-documente/DOC-50483851.pdf"}
+[Information] DOC-50483851 | RECORDED | APPROVED | []
+[Information] DOC-85504236 | RECORDED | APPROVED | []
+[Information] DOC-79364625 | RECORDED | REJECTED | [INVOICE_DATE_IN_FUTURE]
+[Information] SablonFaza2CS execution ended in: 00:00:47
+{
+  "Result": "Success",
+  "Code": "ToolResult",
+  "Data": {
+    "output": "{}",
+    "hasErrors": false,
+    "errorMessage": null,
+    "profiling": null,
+    "debugState": null,
+    "debugDetails": null,
+    "errorScope": null
+  }
+}
+The solution exited with code 0 after 50.6s.
+Run run_a42d45349c5dbc93  project A  suite public  seed 1  business date 2026-11-16
+TOTAL 12.00 / 12.00  (100.0%)
+
+Category           Score     Max  Scenarios
+rules               6.00    6.00          6
+combined            3.00    3.00          3
+variations          1.00    1.00          1
+robustness          2.00    2.00          2
+
+Scenario  Category           Score     Max  Title
+A-P01     variations          1.00    1.00  Clean invoices in every document format and PDF layout are approved
+A-P02     rules               1.00    1.00  Unreadable documents go to manual review with EXTRACTION_FAILED only
+A-P03     rules               1.00    1.00  Supplier unknown, inactive or blocked
+A-P04     rules               1.00    1.00  Purchase order missing, unknown, foreign, closed or in another currency
+A-P05     rules               1.00    1.00  Issue date in the future, due date before issue, invoice older than its order
+A-P06     rules               1.00    1.00  Line arithmetic and VAT rates by tax point date
+A-P07     rules               1.00    1.00  PO balance, IBAN and the auto-approval limit
+A-P08     combined            1.00    1.00  Business duplicates against history and earlier documents of the run
+A-P09     combined            1.00    1.00  Several reasons at once, outcome precedence and the notification matrix
+A-P10     combined            1.00    1.00  The PO balance is consumed in canonical order by approved invoices only
+A-P11     robustness          1.00    1.00  Transient faults are retried without duplicate side effects
+A-P12     robustness          1.00    1.00  A decision that cannot be recorded, and documents already processed by an earlier run
