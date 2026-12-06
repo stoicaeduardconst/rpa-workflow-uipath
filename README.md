@@ -48,7 +48,7 @@ Omissions: A-R03, A-R06, A-R13 if A-R02 fired; A-R06, A-R07, A-R08, A-R12 and `I
 
 **Phase 2 constraints** — UiPath Studio, Cross-platform project, all hub calls through `HubRequest.xaml`, no Retry Scope, no UI automation, no business rules in Invoke Code / coded workflows (max 40 lines total, helpers only), one rule per workflow with the rule id in the file name, no hard-coded parameters, no machine clock, no key in the project.
 
-**Deliverables** — project in git (`.local/` ignored), this README, the log of a public run with its `run_id`, tags `phase2-submission` (and later `phase2-cr`).
+**Deliverables** — project in git (`.local/` ignored), this README, the log of a public run with its `run_id`, tags `phase2-submission` and `phase2-cr` (see CR-2 below).
 
 ## Project
 
@@ -68,7 +68,7 @@ Omissions: A-R03, A-R06, A-R13 if A-R02 fired; A-R06, A-R07, A-R08, A-R12 and `I
 | `Rules/EvaluateInvoice.xaml` | Calls A-R02..A-R14 in order, applies the omissions, sorts codes, picks the outcome, builds the decision body |
 | `Notifications/A_R16_SendNotifications.xaml` | Notification matrix row, skips roles already in `GET /notifications`, SUPPLIER email from the registry |
 
-Rule → workflow: A-R01 `A_R01_ExtractionFailed`, A-R02 `A_R02_SupplierUnknown`, A-R03 `A_R03_SupplierStatus`, A-R04 `A_R04_PO_Missing`, A-R05 `A_R05_PO_NotFound`, A-R06 `A_R06_PO_SupplierMismatch`, A-R07 `A_R07_PO_Closed`, A-R08 `A_R08_CurrencyMismatch`, A-R09 `A_R09_Dates`, A-R10 `A_R10_Arithmetic`, A-R11 `A_R11_VatRate`, A-R12 `A_R12_PoBalance`, A-R13 `A_R13_Iban`, A-R14 `A_R14_ApprovalLimit`, A-R15 `A_R15_Duplicate`, A-R16 `Notifications/A_R16_SendNotifications`, A-R17 and A-R18 in `ProcessDocument.xaml`.
+Rule → workflow: A-R01 `A_R01_ExtractionFailed`, A-R02 `A_R02_SupplierUnknown`, A-R03 `A_R03_SupplierStatus`, A-R04 `A_R04_PO_Missing`, A-R05 `A_R05_PO_NotFound`, A-R06 `A_R06_PO_SupplierMismatch`, A-R07 `A_R07_PO_Closed`, A-R08 `A_R08_CurrencyMismatch`, A-R09 `A_R09_Dates`, A-R10 `A_R10_Arithmetic`, A-R11 `A_R11_VatRate`, A-R12 `A_R12_PoBalance`, A-R13 `A_R13_Iban`, A-R14 `A_R14_ApprovalLimit`, A-R15 `A_R15_Duplicate`, A-R20 `A_R20_PreferredApprovalLimit` (CR-2), A-R21 `A_R21_LowPoRemaining` (CR-2), A-R16 `Notifications/A_R16_SendNotifications`, A-R17 and A-R18 in `ProcessDocument.xaml`.
 
 ## Assumptions
 
@@ -145,6 +145,36 @@ export RUNNER="$HOME/Downloads/Instrumente/bpa_runner.py"
    ```
 
 PowerShell: use `$env:BPA_KEY = "..."` and write `"in_BaseUrl={base_url}"` in double quotes.
+
+## Change request CR-2: preferred suppliers and low PO remaining
+
+Active only when `GET /config` has `features.preferred_suppliers: true`. With the flag missing or `false`, the robot runs exactly as before: A-R14 is used and A-R21 is not evaluated.
+
+| Rule | Workflow | Behavior |
+|---|---|---|
+| A-R20 (replaces A-R14 when active) | `Rules/A_R20_PreferredApprovalLimit.xaml` | Limit is `preferred_auto_approval_limit[currency]` for a registry supplier with `preferred: true` (any status), else `auto_approval_limit[currency]`; gross > limit gives `ABOVE_APPROVAL_LIMIT`, an equal gross is accepted. An unknown supplier (A-R02) is never preferred. |
+| A-R21 `LOW_PO_REMAINING` (MANUAL_REVIEW) | `Rules/A_R21_LowPoRemaining.xaml` | Evaluated when the PO is found and has the invoice currency (any PO status or supplier). Fires when `net > low_po_remaining.net_amount_above[currency]` and `(balance - net) × 100 < min_remaining_percent × total_amount`, both strict, exact decimals. `balance` is the same value as A-R12: the live `remaining_balance` plus, after a restart, the nets of later `APPROVED THIS_RUN` decisions on the same PO. Independent of A-R12; consumes nothing. |
+
+The switch is in `Rules/EvaluateInvoice.xaml` (`CR-2 active: A-R20 replaces A-R14`, `CR-2 A-R21`).
+
+CR-2 assumptions: a missing `preferred_auto_approval_limit` entry for the currency falls back to `auto_approval_limit`; a missing `net_amount_above` entry for the currency means A-R21 is not checked; `preferred` is accepted as JSON `true` or the string `"true"`.
+
+Run the change-request scenarios (the report shows only the total and the categories):
+
+```bash
+python3 "$RUNNER" --project A --suite change-request --change-request CR-2 -- \
+  uip rpa run --file-path Main.xaml --project-dir "$PROJECT" --input-arguments "in_BaseUrl={base_url}"
+```
+
+Submit with the `phase2-cr` tag:
+
+```bash
+cd "$PROJECT"
+git add -A
+git commit -m "Phase 2 CR-2: preferred suppliers and low PO remaining"
+git tag phase2-cr
+git push origin HEAD --tags
+```
 
 ## Submission
 

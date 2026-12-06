@@ -1,0 +1,48 @@
+<Activity xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:njl="clr-namespace:Newtonsoft.Json.Linq;assembly=Newtonsoft.Json" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:sc="clr-namespace:System.Collections;assembly=System.Private.CoreLib" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" mc:Ignorable="sap sap2010" x:Class="Rules_A_R21_LowPoRemaining">
+  <x:Members>
+    <x:Property Name="in_NetAmount" Type="InArgument(x:String)"/>
+    <x:Property Name="in_Currency" Type="InArgument(x:String)"/>
+    <x:Property Name="in_AvailableBalance" Type="InArgument(x:String)"/>
+    <x:Property Name="in_PurchaseOrder" Type="InArgument(njl:JToken)"/>
+    <x:Property Name="in_Config" Type="InArgument(njl:JObject)"/>
+    <x:Property Name="out_ReasonCodes" Type="OutArgument(scg:List(x:String))"/>
+  </x:Members>
+  <sap2010:ExpressionActivityEditor.ExpressionActivityEditor>C#</sap2010:ExpressionActivityEditor.ExpressionActivityEditor>
+  <sap2010:WorkflowViewState.IdRef>ActivityBuilder_1</sap2010:WorkflowViewState.IdRef>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>Newtonsoft.Json</x:String>
+      <x:String>Newtonsoft.Json.Linq</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Activities</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>Newtonsoft.Json</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="A-R21 factura mare, comanda aproape goala" sap2010:WorkflowViewState.IdRef="Sequence_cr26"><Sequence.Variables><Variable x:TypeArguments="x:String" Name="threshold"/><Variable x:TypeArguments="x:String" Name="percent"/><Variable x:TypeArguments="x:Boolean" Name="low"/></Sequence.Variables>
+<Assign DisplayName="Large-invoice threshold for currency" sap2010:WorkflowViewState.IdRef="Assign_cr14"><Assign.To><OutArgument x:TypeArguments="x:String"><CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_cr15">threshold</CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_cr16">(string)in_Config.SelectToken(&quot;low_po_remaining.net_amount_above.&quot; + in_Currency)</CSharpValue></InArgument></Assign.Value></Assign>
+<Assign DisplayName="Minimum remaining percent" sap2010:WorkflowViewState.IdRef="Assign_cr17"><Assign.To><OutArgument x:TypeArguments="x:String"><CSharpReference x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpReference`1_cr18">percent</CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:String"><CSharpValue x:TypeArguments="x:String" sap2010:WorkflowViewState.IdRef="CSharpValue`1_cr19">(string)in_Config.SelectToken(&quot;low_po_remaining.min_remaining_percent&quot;)</CSharpValue></InArgument></Assign.Value></Assign>
+<Assign DisplayName="Check LOW_PO_REMAINING: net &gt; threshold and (balance - net) x 100 &lt; p x total" sap2010:WorkflowViewState.IdRef="Assign_cr20"><Assign.To><OutArgument x:TypeArguments="x:Boolean"><CSharpReference x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpReference`1_cr21">low</CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="x:Boolean"><CSharpValue x:TypeArguments="x:Boolean" sap2010:WorkflowViewState.IdRef="CSharpValue`1_cr22">!string.IsNullOrWhiteSpace(threshold) &amp;&amp; !string.IsNullOrWhiteSpace(percent) &amp;&amp; !string.IsNullOrWhiteSpace(in_AvailableBalance) &amp;&amp; in_PurchaseOrder != null &amp;&amp; decimal.Parse(in_NetAmount, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) &gt; decimal.Parse(threshold, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) &amp;&amp; (decimal.Parse(in_AvailableBalance, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) - decimal.Parse(in_NetAmount, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture)) * 100m &lt; decimal.Parse(percent, NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture) * decimal.Parse((string)in_PurchaseOrder[&quot;total_amount&quot;], NumberStyles.AllowDecimalPoint | NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture)</CSharpValue></InArgument></Assign.Value></Assign>
+<Assign DisplayName="Return reason codes" sap2010:WorkflowViewState.IdRef="Assign_cr23"><Assign.To><OutArgument x:TypeArguments="scg:List(x:String)"><CSharpReference x:TypeArguments="scg:List(x:String)" sap2010:WorkflowViewState.IdRef="CSharpReference`1_cr24">out_ReasonCodes</CSharpReference></OutArgument></Assign.To><Assign.Value><InArgument x:TypeArguments="scg:List(x:String)"><CSharpValue x:TypeArguments="scg:List(x:String)" sap2010:WorkflowViewState.IdRef="CSharpValue`1_cr25">new[] { low ? &quot;LOW_PO_REMAINING&quot; : null }.Where(c =&gt; c != null).ToList()</CSharpValue></InArgument></Assign.Value></Assign>
+</Sequence>
+</Activity>
